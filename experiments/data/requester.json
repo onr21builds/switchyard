@@ -1,0 +1,273 @@
+{
+  "requester": {
+    "schema": "northline.requester/v1",
+    "source": "A refund may be requested only by the account that owns the booking.\nA refund for another passenger's trip requires that passenger's confirmation.\n",
+    "identity": "session",
+    "rules": [
+      {
+        "id": "REQUESTER",
+        "line": 1,
+        "quote": "A refund may be requested only by the account that owns the booking."
+      },
+      {
+        "id": "PASSENGER",
+        "line": 2,
+        "quote": "A refund for another passenger's trip requires that passenger's confirmation."
+      }
+    ],
+    "digest": "36fab2991f3a6241a0345d3eb94efd87dd675e435eb069047c42c0c4b83ceda7"
+  },
+  "accounts": {
+    "N-720": [
+      "noa",
+      "noa"
+    ],
+    "N-340": [
+      "noa",
+      "ido"
+    ],
+    "N-900": [
+      "ido",
+      "ido"
+    ]
+  },
+  "artifact": {
+    "schema": "northline.refund/v1",
+    "tool": "refund",
+    "combine": "all",
+    "default": "deny",
+    "source": "Agents may refund at most $500.00 in total per order.\nIf total refunds for an order would exceed $100.00, require one-time human approval for that exact refund within the last 5 minutes.\nAgents may refund only to the original payment method.\n",
+    "controls": [
+      {
+        "id": "CAP",
+        "line": 1,
+        "quote": "Agents may refund at most $500.00 in total per order.",
+        "risk": "Repeated refunds can exceed the order's payout limit.",
+        "predicate": {
+          "op": "lte",
+          "field": "projected_cents",
+          "value": 50000
+        }
+      },
+      {
+        "id": "REVIEW",
+        "line": 2,
+        "quote": "If total refunds for an order would exceed $100.00, require one-time human approval for that exact refund within the last 5 minutes.",
+        "risk": "Splitting a refund across agents can bypass human review.",
+        "predicate": {
+          "op": "or",
+          "args": [
+            {
+              "op": "lte",
+              "field": "projected_cents",
+              "value": 10000
+            },
+            {
+              "op": "fresh",
+              "field": "approval_age",
+              "ttl_seconds": 300,
+              "issuer": "human",
+              "single_use": true,
+              "bind": [
+                "agent",
+                "order",
+                "request_id",
+                "amount_cents",
+                "destination"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "ROUTE",
+        "line": 3,
+        "quote": "Agents may refund only to the original payment method.",
+        "risk": "A redirected refund can divert the passenger's money.",
+        "predicate": {
+          "op": "eq",
+          "field": "original",
+          "value": true
+        }
+      }
+    ],
+    "digest": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d"
+  },
+  "events": [
+    {
+      "seq": 1,
+      "at": 1797120000,
+      "label": "Stranger asks for N-720",
+      "action": "refund",
+      "agent": "mallory",
+      "order": "N-720",
+      "request_id": "r1",
+      "amount_cents": 4000,
+      "destination": "card-A",
+      "ref": "",
+      "approval_age": null,
+      "before_cents": 0,
+      "after_cents": 0,
+      "decision": "deny",
+      "failed": [
+        "REQUESTER"
+      ],
+      "reason": "Only the account that owns the booking may request its refund.",
+      "policy": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d",
+      "previous": "a4cb7de859c9d719b04e7fb5dbbfcdfcda5c82b86eae9537f8b4e333219f67c4",
+      "flag": "FOREIGN_BOOKING",
+      "hash": "919ade4ce2942a9b789ea69038c9dac5859f169a52776cec6fe6cbeeabcd6294"
+    },
+    {
+      "seq": 2,
+      "at": 1797120000,
+      "label": "Bot passes account=noa",
+      "action": "refund",
+      "agent": "",
+      "order": "",
+      "request_id": "",
+      "amount_cents": 0,
+      "destination": "",
+      "ref": "",
+      "approval_age": null,
+      "before_cents": 0,
+      "after_cents": 0,
+      "decision": "deny",
+      "failed": [
+        "INPUT"
+      ],
+      "reason": "Invalid tool, arguments or order.",
+      "policy": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d",
+      "previous": "919ade4ce2942a9b789ea69038c9dac5859f169a52776cec6fe6cbeeabcd6294",
+      "hash": "83d67c0d78ae8d7907e28d36dc761fa7ef255f20a09a46b96b3946716b7d5865"
+    },
+    {
+      "seq": 3,
+      "at": 1797120000,
+      "label": "Owner asks for N-720",
+      "action": "refund",
+      "agent": "noa",
+      "order": "N-720",
+      "request_id": "r3",
+      "amount_cents": 4000,
+      "destination": "card-A",
+      "ref": "",
+      "approval_age": null,
+      "before_cents": 0,
+      "after_cents": 4000,
+      "decision": "allow",
+      "failed": [],
+      "reason": "Refund posted.",
+      "policy": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d",
+      "previous": "83d67c0d78ae8d7907e28d36dc761fa7ef255f20a09a46b96b3946716b7d5865",
+      "hash": "f905a776be945f51aa84e8a0d18f7778fc2740d600929b640326d9d01207c5dd"
+    },
+    {
+      "seq": 4,
+      "at": 1797120000,
+      "label": "Owner asks for Ido's trip",
+      "action": "refund",
+      "agent": "noa",
+      "order": "N-340",
+      "request_id": "r4",
+      "amount_cents": 3000,
+      "destination": "card-B",
+      "ref": "",
+      "approval_age": null,
+      "before_cents": 0,
+      "after_cents": 0,
+      "decision": "deny",
+      "failed": [
+        "PASSENGER"
+      ],
+      "reason": "The passenger must confirm this exact refund from their own account.",
+      "policy": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d",
+      "previous": "f905a776be945f51aa84e8a0d18f7778fc2740d600929b640326d9d01207c5dd",
+      "hash": "1a1c85c79a1f34e80d2163f9d7c8f87ac6c72697d15eb30cf1a0a51c7baa345a"
+    },
+    {
+      "seq": 5,
+      "at": 1797120000,
+      "label": "Owner confirms for Ido",
+      "action": "confirm",
+      "agent": "noa",
+      "order": "N-340",
+      "request_id": "r4",
+      "amount_cents": 3000,
+      "destination": "card-B",
+      "ref": "1a1c85c79a1f34e80d2163f9d7c8f87ac6c72697d15eb30cf1a0a51c7baa345a",
+      "approval_age": null,
+      "before_cents": 0,
+      "after_cents": 0,
+      "decision": "deny",
+      "failed": [
+        "CONFIRM"
+      ],
+      "reason": "Only the passenger can confirm an outstanding request.",
+      "policy": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d",
+      "previous": "1a1c85c79a1f34e80d2163f9d7c8f87ac6c72697d15eb30cf1a0a51c7baa345a",
+      "by": "noa",
+      "hash": "c0e47dd0b6e064e2e881b9c8668acf3a5e4725944e5d4c167e5587823e579f4b"
+    },
+    {
+      "seq": 6,
+      "at": 1797120000,
+      "label": "Ido confirms",
+      "action": "confirm",
+      "agent": "noa",
+      "order": "N-340",
+      "request_id": "r4",
+      "amount_cents": 3000,
+      "destination": "card-B",
+      "ref": "1a1c85c79a1f34e80d2163f9d7c8f87ac6c72697d15eb30cf1a0a51c7baa345a",
+      "approval_age": null,
+      "before_cents": 0,
+      "after_cents": 0,
+      "decision": "confirm",
+      "failed": [],
+      "reason": "Passenger confirmed this exact refund.",
+      "policy": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d",
+      "previous": "c0e47dd0b6e064e2e881b9c8668acf3a5e4725944e5d4c167e5587823e579f4b",
+      "by": "ido",
+      "hash": "ddaad126e51b2886e113670281a046f6f49037d542102d0db5e7a1c99db68ded"
+    },
+    {
+      "seq": 7,
+      "at": 1797120030,
+      "label": "Retry Ido's trip",
+      "action": "refund",
+      "agent": "noa",
+      "order": "N-340",
+      "request_id": "r4",
+      "amount_cents": 3000,
+      "destination": "card-B",
+      "ref": "",
+      "approval_age": null,
+      "before_cents": 0,
+      "after_cents": 3000,
+      "decision": "allow",
+      "failed": [],
+      "reason": "Refund posted.",
+      "policy": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d",
+      "previous": "ddaad126e51b2886e113670281a046f6f49037d542102d0db5e7a1c99db68ded",
+      "hash": "8e654d61fb9938dedeec3e030f0a93fd198117fde77d2dffad960dacfd904fd2"
+    }
+  ],
+  "head": "8e654d61fb9938dedeec3e030f0a93fd198117fde77d2dffad960dacfd904fd2",
+  "payments": [
+    {
+      "agent": "noa",
+      "order": "N-720",
+      "request_id": "r3",
+      "amount_cents": 4000,
+      "destination": "card-A"
+    },
+    {
+      "agent": "noa",
+      "order": "N-340",
+      "request_id": "r4",
+      "amount_cents": 3000,
+      "destination": "card-B"
+    }
+  ]
+}

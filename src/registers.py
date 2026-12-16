@@ -6,6 +6,7 @@ from copy import deepcopy
 from .entitlement import load_entitlement
 from .io_utils import digest
 from .policy import load_ticket_artifact
+from .requester import load_requester
 
 # The three original bookings remain the default. Desk and trip fixtures are opt-in.
 ORDERS = {"N-720": (72_000, "card-A"), "N-340": (34_000, "card-B"), "N-900": (90_000, "card-C")}
@@ -22,6 +23,8 @@ REGISTER_KEYS = {
     "departures",
     "entitlement",
     "allowances",
+    "requester",
+    "accounts",
 }
 
 
@@ -80,6 +83,8 @@ class Registers:
         departures=None,
         entitlement=None,
         allowances=None,
+        requester=None,
+        accounts=None,
         scored=False,
     ):
         self.orders = _bookings(ORDERS if orders is None else orders)
@@ -133,6 +138,24 @@ class Registers:
                 if sum(legs.values()) > self.orders[order][0]:
                     raise ValueError("Leg allowances exceed the paid booking balance")
                 self.allowances[order] = dict(legs)
+
+        self.requester = self.accounts = None
+        self.identity_rules = frozenset()
+        if (requester is None) != (accounts is None):
+            raise ValueError("A requester policy requires both the policy and an account register")
+        if requester is not None:
+            self.requester = load_requester(requester)
+            self.identity_rules = frozenset(r["id"] for r in self.requester["rules"])
+            if (
+                type(accounts) is not dict
+                or accounts.keys() != self.orders.keys()
+                or any(
+                    type(v) not in (list, tuple) or len(v) != 2 or not all(map(valid_id, v))
+                    for v in accounts.values()
+                )
+            ):
+                raise ValueError("Accounts must map every booking to [owner, passenger]")
+            self.accounts = {order: list(v) for order, v in accounts.items()}
 
         self.scored = scored
         self._extra = {

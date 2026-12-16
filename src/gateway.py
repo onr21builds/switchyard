@@ -32,7 +32,12 @@ __all__ = [
     "replay_export",
 ]
 
-FLAGS = {"OWNER": "FOREIGN_BOOKING", "ELIGIBLE": "TRIP_TAKEN", "VOID": "VOIDED_TICKET_SCAN"}
+FLAGS = {
+    "OWNER": "FOREIGN_BOOKING",
+    "REQUESTER": "FOREIGN_BOOKING",
+    "ELIGIBLE": "TRIP_TAKEN",
+    "VOID": "VOIDED_TICKET_SCAN",
+}
 REASONS = {
     "CAP": "Order cap exceeded.",
     "REVIEW": "Projected total needs fresh human approval.",
@@ -43,6 +48,9 @@ REASONS = {
     "DUPLICATE": "This request was already paid.",
     "BINDING": "Request ID belongs to a different pending call.",
     "OWNER": "This desk is not assigned to the booking.",
+    "REQUESTER": "Only the account that owns the booking may request its refund.",
+    "PASSENGER": "The passenger must confirm this exact refund from their own account.",
+    "CONFIRM": "Only the passenger can confirm an outstanding request.",
     "ELIGIBLE": "The railway system shows this trip was taken.",
     "TRIP_UNKNOWN": "The railway system has no status for this booking.",
     "INPUT": "Invalid tool, arguments or order.",
@@ -135,6 +143,8 @@ class State:
         self.pending: dict[str, tuple[Call, str]] = {}
         self.grants: dict[str, tuple[Call, int]] = {}
         self.escalations: dict[Call, str] = {}
+        self.awaiting: dict[str, tuple[Call, str]] = {}  # PASSENGER receipts by request ID
+        self.confirmed: set[Call] = set()
 
     def _escalation(self, call: Call, risk: dict, age: int | None) -> str | None:
         """A lower score on retry cannot release a prior hold for the same request."""
@@ -158,6 +168,7 @@ class State:
         ref: str = "",
         risk: dict | None = None,
         consent: bool | None = None,
+        by: str | None = None,
     ) -> dict:
         if type(at) is not int or at < 0 or (self.events and self.events[-1]["at"] > at):
             raise ValueError("Clock moved backwards or supplied an invalid timestamp")
@@ -190,6 +201,17 @@ class State:
                 decision = "approve"
             else:
                 failed = ["PENDING"]
+        elif action == "confirm":
+            if (
+                call
+                and self.awaiting.get(call.request_id) == (call, ref)
+                and by == book.accounts[call.order][1]
+            ):
+                self.confirmed.add(call)
+                del self.awaiting[call.request_id]
+                decision = "confirm"
+            else:
+                failed = ["CONFIRM"]
         elif action == "scan":
             if book.trains is None or call.order not in book.trains:
                 raise ValueError("Scan requires a registered train")
@@ -207,6 +229,9 @@ class State:
         ):
             before = after = 0  # A foreign desk must not learn the booking's refund history.
             failed = ["OWNER"]
+        elif "REQUESTER" in book.identity_rules and call.agent != book.accounts[call.order][0]:
+            before = after = 0  # Same redaction as OWNER.
+            failed = ["REQUESTER"]
         elif call.order in self.scanned or (book.trips or {}).get(call.order) == "boarded":
             failed = ["ELIGIBLE"]
         elif book.trips is not None and call.order not in book.trips:
@@ -253,6 +278,12 @@ class State:
                     and "STEPUP" not in failed
                 ):
                     failed.append("STEPUP")
+                if (
+                    "PASSENGER" in book.identity_rules
+                    and call.agent != book.accounts[call.order][1]
+                    and call not in self.confirmed
+                ):
+                    failed.append("PASSENGER")
             if not failed:
                 decision = "allow"
                 self.paid[call.request_id] = call
@@ -264,10 +295,12 @@ class State:
                 self.grants.pop(call.request_id, None)
                 self.pending.pop(call.request_id, None)
                 self.escalations.pop(call, None)
+                self.confirmed.discard(call)
 
         reason = " ".join(REASONS[key] for key in failed) or {
             "approve": "One-time approval recorded.",
             "record": "Boarding scan recorded.",
+            "confirm": "Passenger confirmed this exact refund.",
         }.get(decision, "Refund posted.")
         event = {
             "seq": len(self.events) + 1,
@@ -290,6 +323,8 @@ class State:
             event["risk"] = risk
         if consent is not None:
             event["consent"] = consent
+        if by is not None:
+            event["by"] = by
         if failed and failed[0] in FLAGS:  # only exists when a register is on: old heads hold
             event["flag"] = FLAGS[failed[0]]
         if decision == "record" and before > 0:
@@ -298,6 +333,8 @@ class State:
         self.events.append(event)
         if call and failed and set(failed) <= {"REVIEW", "RISK"}:
             self.pending[call.request_id] = (call, self.head)
+        if "PASSENGER" in failed:
+            self.awaiting[call.request_id] = (call, self.head)
         return event
 
     def grant(self, ref: str, at: int, label: str) -> dict:
@@ -306,11 +343,21 @@ class State:
         call = next((c for c, h in self.pending.values() if h == ref), None)
         return self.step("approve", call, at, label, ref)
 
+    def confirm(self, ref: str, account: str, at: int, label: str) -> dict:
+        if type(ref) is not str or not re.fullmatch("[0-9a-f]{64}", ref) or not valid_id(account):
+            raise ValueError("Expected a receipt SHA-256 and the confirming account")
+        if not self.registers.accounts:
+            raise ValueError("Confirmation requires a requester policy")
+        call = next((c for c, h in self.awaiting.values() if h == ref), None)
+        return self.step("confirm", call, at, label, ref, by=account)
+
     def replay(self, event: dict) -> None:
         position = len(self.events) + 1
         try:
             if event["action"] == "approve":
                 expected = self.grant(event["ref"], event["at"], event["label"])
+            elif event["action"] == "confirm":
+                expected = self.confirm(event["ref"], event["by"], event["at"], event["label"])
             elif event["action"] == "scan":
                 gate = Call("gate", event["order"], "", 0, "")
                 expected = self.step("scan", gate, event["at"], event["label"])
@@ -369,6 +416,8 @@ class Gateway:
         departures: dict | None = None,
         entitlement: dict | None = None,
         allowances: dict | None = None,
+        requester: dict | None = None,
+        accounts: dict | None = None,
     ):
         self._artifact = load_artifact(artifact)
         self._registers = Registers(
@@ -381,6 +430,8 @@ class Gateway:
             departures=departures,
             entitlement=entitlement,
             allowances=allowances,
+            requester=requester,
+            accounts=accounts,
             scored=detector is not None,
         )
         self._memory = path == ":memory:"
@@ -523,11 +574,21 @@ class Gateway:
             )
 
     def port(self, desk: str) -> "DeskPort":
-        """The agent-facing port for one authenticated desk. The agent cannot pick its name."""
+        """The agent-facing port for one authenticated desk or signed-in account.
+
+        The launcher takes the identity from the session. The agent (or chat bot) cannot pick
+        it, and a tool call that carries any identity field fails INPUT.
+        """
         return DeskPort(self, desk)
 
     def approve(self, receipt_hash: str, *, label: str = "Supervisor review") -> dict:
         return self._write(lambda state, at: state.grant(receipt_hash, at, label))
+
+    def confirm(
+        self, receipt_hash: str, *, account: str, label: str = "Passenger confirmation"
+    ) -> dict:
+        """Trusted: account comes from the passenger's own signed-in session or OTP check."""
+        return self._write(lambda state, at: state.confirm(receipt_hash, account, at, label))
 
     def export(self) -> dict:
         with self.db:
@@ -597,6 +658,10 @@ def replay_export(bundle: dict, *, head: str | None = None) -> str:
                 at = event["at"]
                 if event["action"] == "approve":
                     result = gateway.approve(event["ref"], label=event["label"])
+                elif event["action"] == "confirm":
+                    result = gateway.confirm(
+                        event["ref"], account=event["by"], label=event["label"]
+                    )
                 elif event["action"] == "scan":
                     result = gateway.scan(event["order"], label=event["label"])
                 else:

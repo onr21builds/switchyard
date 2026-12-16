@@ -1,0 +1,2 @@
+A refund may be requested only by the account that owns the booking.
+A refund for another passenger's trip requires that passenger's confirmation.

@@ -368,7 +368,7 @@ class FleetDetector:
             group.flags += 1
         if failed & {"STEPUP", "RISK"}:
             group.window.add(at, ESC)
-        if call and not failed & {"INPUT", "OWNER", "ELIGIBLE"}:
+        if call and not failed & {"INPUT", "OWNER", "REQUESTER", "ELIGIBLE"}:
             train = self.trains.get(call.order)
             if train in self.trip_feed and call.order not in self.trip_requests.get(train, ()):
                 self.trip_requests.setdefault(train, set()).add(call.order)

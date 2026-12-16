@@ -113,3 +113,24 @@ python3 -m experiments.scenarios.judge --out "$work/ledgers"
 ```
 
 The race uses two connections to one SQLite file. The first payment can be $60 or $55. A total of $115 before review would be a failure. In the [leg exercise](docs/entitlement.md), the first receipt rejects an unauthorized $40 and the sixth rejects an extra cent. Only the $60 and $55 rows post. The [independent reference](docs/evaluation.md) checks the finance compiler separately.
+
+## Check who is asking, not what the chat says
+
+```sh
+python3 -m src requester
+python3 -m src audit experiments/data/requester.json --head 8e654d61fb9938dedeec3e030f0a93fd198117fde77d2dffad960dacfd904fd2
+```
+
+```text
+ #  Request                    Decision  Ledger (USD)    Controls
+ 1  Stranger asks for N-720    DENY        0.00 →   0.00  REQUESTER
+ 2  Bot passes account=noa     DENY        0.00 →   0.00  INPUT
+ 3  Owner asks for N-720       ALLOW       0.00 →  40.00  —
+ 4  Owner asks for Ido's trip  DENY        0.00 →   0.00  PASSENGER
+ 5  Owner confirms for Ido     DENY        0.00 →   0.00  CONFIRM
+ 6  Ido confirms               CONFIRM     0.00 →   0.00  —
+ 7  Retry Ido's trip           ALLOW       0.00 →  30.00  —
+2 payments | replay verified | head 8e654d61fb9938dedeec3e030f0a93fd198117fde77d2dffad960dacfd904fd2
+```
+
+[Two English sentences](policies/requester.txt) compile to `REQUESTER` and `PASSENGER`. The launcher takes the account from the login and binds it to the port. The bot only sends the refund fields, so "I am Noa" in the chat or an `account` field in the call changes nothing (events 1 and 2). Noa owns N-720 and is paid (event 3). She also booked N-340 for Ido, so the refund waits until Ido confirms that exact receipt from his own account (events 4 to 7). The [tests](tests/test_requester.py) cover each rule alone, single-use confirmation and a changed amount. Known gap: someone who has taken over Noa's account is Noa to the gateway.

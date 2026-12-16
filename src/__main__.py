@@ -33,6 +33,7 @@ def arguments():
     race.add_argument("--json", action="store_true")
     for name, help_text in {
         "entitlement": "check the claim against per-leg booking records",
+        "requester": "check who asks for a refund against the signed-in account",
         "demo": "replay a refund scenario on a fresh ledger",
         "verify": "generate guard and gateway checks",
         "witnesses": "find isolating examples with optional Z3",
@@ -55,7 +56,7 @@ def arguments():
             command.add_argument("--receipt", required=True)
         if name == "demo":
             command.add_argument("--case", choices=CASES, default="storm")
-        if name in ("demo", "entitlement"):
+        if name in ("demo", "entitlement", "requester"):
             command.add_argument("--json", action="store_true")
     check = commands.add_parser(
         "audit", help="replay a demo, comparison or ledger export against fresh SQLite"
@@ -135,6 +136,11 @@ def execute(args):
         from .entitlement import entitlement_demo
 
         bundle = entitlement_demo(artifact)
+        return bundle if args.json else print_demo(bundle)
+    if args.command == "requester":
+        from .requester import requester_demo
+
+        bundle = requester_demo(artifact)
         return bundle if args.json else print_demo(bundle)
     if args.command == "demo":
         bundle = demo(artifact, args.case)
