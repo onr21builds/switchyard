@@ -1,0 +1,3 @@
+Agents may refund at most $500.00 in total per order.
+If total refunds for an order would exceed $100.00, require one-time human approval for that exact refund within the last 5 minutes.
+Agents may refund only to the original payment method.

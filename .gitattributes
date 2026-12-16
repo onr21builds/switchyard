@@ -1,0 +1,12 @@
+# Enforce LF line endings across all text files on every OS (Windows/macOS/Linux)
+* text=auto eol=lf
+
+# Explicitly enforce LF for shell scripts, VM setup scripts, justfile, cloud-init configs, and LaTeX sources
+*.sh text eol=lf
+vm/scripts/*.sh text eol=lf
+justfile text eol=lf
+vm/cloud-init/* text eol=lf
+*.tex text eol=lf
+
+# Binary files
+*.pdf binary

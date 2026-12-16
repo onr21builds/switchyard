@@ -1,0 +1,5 @@
+A rail operator lets support agents issue refunds up to \$\ReviewUSD{} per booking without approval. What happens when two desks handle separate legs of the same journey? We tested whether sharing the booking total prevents the second agent from crossing the review threshold.
+
+\topic{Method} Each trial starts with a fresh synthetic booking. Two agents each request a refund to the original payment method, with no supervisor approval. Each amount ranges from \$\GridStepUSD{} to \$\GridMaxUSD{} in \$\GridStepUSD{} steps. We include both orders and equal amounts. Neither the \$\CapUSD{} hard cap nor the paid balance binds on this grid.
+
+\topic{Comparison} Both systems evaluate the same compiled predicates. The baseline supplies only the current amount. Switchyard adds the request to the booking's committed refunds inside a SQLite write transaction. A separate check computes the expected decision directly from the two input amounts and verifies the actual payment rows.

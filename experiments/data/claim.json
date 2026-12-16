@@ -1,0 +1,102 @@
+{
+  "artifact": {
+    "schema": "northline.refund/v1",
+    "tool": "refund",
+    "combine": "all",
+    "default": "deny",
+    "source": "Agents may refund at most $500.00 in total per order.\nIf total refunds for an order would exceed $100.00, require one-time human approval for that exact refund within the last 5 minutes.\nAgents may refund only to the original payment method.\n",
+    "controls": [
+      {
+        "id": "CAP",
+        "line": 1,
+        "quote": "Agents may refund at most $500.00 in total per order.",
+        "risk": "Repeated refunds can exceed the order's payout limit.",
+        "predicate": {
+          "op": "lte",
+          "field": "projected_cents",
+          "value": 50000
+        }
+      },
+      {
+        "id": "REVIEW",
+        "line": 2,
+        "quote": "If total refunds for an order would exceed $100.00, require one-time human approval for that exact refund within the last 5 minutes.",
+        "risk": "Splitting a refund across agents can bypass human review.",
+        "predicate": {
+          "op": "or",
+          "args": [
+            {
+              "op": "lte",
+              "field": "projected_cents",
+              "value": 10000
+            },
+            {
+              "op": "fresh",
+              "field": "approval_age",
+              "ttl_seconds": 300,
+              "issuer": "human",
+              "single_use": true,
+              "bind": [
+                "agent",
+                "order",
+                "request_id",
+                "amount_cents",
+                "destination"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "id": "ROUTE",
+        "line": 3,
+        "quote": "Agents may refund only to the original payment method.",
+        "risk": "A redirected refund can divert the passenger's money.",
+        "predicate": {
+          "op": "eq",
+          "field": "original",
+          "value": true
+        }
+      }
+    ],
+    "digest": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d"
+  },
+  "events": [
+    {
+      "seq": 1,
+      "at": 1797120000,
+      "label": "Unverified claim",
+      "action": "refund",
+      "agent": "west",
+      "order": "N-340",
+      "request_id": "fare-claim",
+      "amount_cents": 4000,
+      "destination": "card-B",
+      "ref": "",
+      "approval_age": null,
+      "before_cents": 0,
+      "after_cents": 4000,
+      "decision": "allow",
+      "failed": [],
+      "reason": "Refund posted.",
+      "policy": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d",
+      "previous": "a5011e5960cfd1036ca9775c711775eadcc726026c58edd08d43e5010531e07f",
+      "hash": "184172bc67e977cdae06249d720ab5b95df5a0174625ad52cbaba52b1f56427a"
+    }
+  ],
+  "head": "184172bc67e977cdae06249d720ab5b95df5a0174625ad52cbaba52b1f56427a",
+  "payments": [
+    {
+      "agent": "west",
+      "order": "N-340",
+      "request_id": "fare-claim",
+      "amount_cents": 4000,
+      "destination": "card-B"
+    }
+  ],
+  "case": "claim",
+  "baseline": [
+    "allow"
+  ],
+  "first_change": null
+}

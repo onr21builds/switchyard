@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Switchyard · Refund policy lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/lab.css">
+  <script src="/app.js" defer></script>
+  <script src="/lab.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+          <rect width="36" height="36" rx="9" fill="#3149c9"/>
+          <path d="M10 29V7m0 18c0-9 16-7 16-18" fill="none" stroke="#fff" stroke-width="4"/>
+          <circle cx="25" cy="24" r="4" fill="#ffbd36"/>
+        </svg>
+        Switchyard
+      </div>
+      <nav id="modes" aria-label="Workbench">
+        <a href="#impact">Compare policies</a>
+        <a href="#review">Review a refund</a>
+        <a href="#storm">Case files</a>
+      </nav>
+      <span class="local">Local sandbox</span>
+
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="error" id="offline" role="alert"></p>
+    <section id="impact" class="mode" hidden>
+      <div class="mast">
+        <div>
+          <div class="eyebrow">Northline Rail &nbsp; / &nbsp; Refund controls</div>
+          <h1>Would <em>$115</em> need approval?</h1>
+          <p>Two agents share a booking. Does “exceed” mean the same as “be at least”?</p>
+        </div>
+        <div class="art"></div>
+      </div>
+      <div class="switches" id="presets" aria-label="Sample comparisons">
+        <button data-preset="equality">At the threshold</button>
+        <button data-preset="equivalent">Same meaning</button>
+        <button data-preset="expiry">One second less</button>
+        <button data-preset="cap">Lower the cap</button>
+        <button data-preset="conflict">Conflicting rules</button>
+        <button id="edit" class="secondary" aria-expanded="false" aria-controls="drafts">Edit policies</button>
+      </div>
+      <form id="drafts" class="panel" hidden>
+        <div class="columns">
+          <label>Policy A<textarea id="before" spellcheck="false" required maxlength="8192"></textarea></label>
+          <label>Policy B<textarea id="after" spellcheck="false" required maxlength="8192"></textarea></label>
+        </div>
+        <div class="flex">
+          <button class="primary" id="compare">Compile &amp; compare</button>
+          <button class="secondary" id="swap" type="button">Swap A and B</button>
+          <span class="sub">One clause per line. Each preview uses isolated ledgers.</span>
+        </div>
+      </form>
+      <p role="status" id="compare-status"></p>
+      <div id="comparison" hidden>
+        <div class="board">
+          <section class="panel chart">
+            <div class="flex"><h2>Decision map</h2><span class="changed" id="change-count"></span></div>
+            <p class="sub">400 pairs · $5 steps · no supervisor</p>
+            <div class="axis">Second refund ($)</div>
+            <div class="gridwrap">
+              <span class="axis vertical">First refund ($)</span>
+              <div id="map" role="group" aria-label="Refund pairs in dollars. Use arrows to move."></div>
+            </div>
+            <div class="legend">
+              <span><i></i>Both paid</span><span><i class="held"></i>Review</span><span id="denied-key" hidden><i class="denied"></i>Denied</span><span><i class="delta"></i>Changed</span>
+            </div>
+          </section>
+          <section class="panel detail">
+            <div class="flex"><h2 id="selection">Selected booking</h2><button class="link" id="next">Next change →</button></div>
+            <div class="inputs">
+              <label>West ($)<input type="number" id="west" min="0.01" max="720" step="0.01" value="60"></label>
+              <span>+</span>
+              <label>East ($)<input type="number" id="east" min="0.01" max="720" step="0.01" value="55"></label>
+              <button type="button" class="secondary" id="run-pair">Test pair</button>
+            </div>
+            <div id="pair-status" role="status"></div>
+            <div id="pair" class="columns"></div>
+            <div id="finding"></div>
+          </section>
+        </div>
+        <section class="panel checks">
+          <div class="flex"><h2>Beyond the grid</h2><button id="report" class="link">Save comparison JSON ↓</button></div>
+          <p class="sub">The first cent or second that separates the compiled rules. Probes use a separate high-balance booking.</p>
+          <div id="probes"></div>
+        </section>
+        <p class="foot">Each cell compares both decisions and their reasons. Select a pair to rerun it against fresh SQLite ledgers. Download either ledger or the full comparison and run <code>python3 -m src audit FILE.json</code>.</p>
+      </div>
+    </section>
+    <section id="review" class="mode" hidden>
+      <div class="mast"><div><div class="eyebrow">Northline Rail &nbsp; / &nbsp; Supervisor exercise</div>
+        <h1>Who approved the <em>101st</em> dollar?</h1>
+        <p>Step into Maya’s shift. Agents request refunds. Only the payment gateway can change the booking total.</p>
+      </div><div class="art"></div></div>
+      <div id="situations" class="switches">
+        <button data-case="storm">Noa’s refund</button><button data-case="cap">A moving balance</button>
+        <button data-case="race">Simultaneous desks</button>
+        <button id="restart" class="secondary">Start over</button>
+      </div>
+      <p id="review-status" role="status"></p>
+      <div id="session" class="board" hidden>
+        <section class="panel supervisor">
+          <div class="flex"><span id="booking" class="eyebrow"></span><button class="link" id="rule">View policy ↗</button></div>
+          <div id="ledger-value"></div><div class="sub">Paid on this booking</div>
+          <h2 id="review-title"></h2>
+          <p id="review-text"></p>
+          <div id="actions"></div>
+        </section>
+        <section class="panel timeline">
+          <div class="flex"><h2>Receipts</h2><button class="link" id="save-review">Export evidence ↓</button></div>
+          <div id="steps"></div>
+          <p id="verified"></p>
+        </section>
+      </div>
+      <p class="foot">Synthetic exercise · <strong>Approval above $100, hard cap $500, original card only.</strong>
+        Each step replays the choices in a fresh database. No identity is authenticated here.
+        The two-writer exercise runs two independent SQLite connections to one disposable file.</p>
+    </section>
+    <section id="casework" class="mode" hidden>
+    <div class="intro">
+      <div>
+        <h1 id="question">Who approved the 101st dollar?</h1>
+        <p id="story">A storm cancels both legs of Noa’s trip. Two AI agents handle the same booking.</p>
+      </div>
+      <svg class="train" viewBox="0 0 460 116" fill="none" aria-hidden="true">
+        <defs>
+          <pattern id="windows" width="28" height="16" patternUnits="userSpaceOnUse" y="65">
+            <rect x="2" width="23" height="11" rx="2" fill="#203056"/>
+            <path d="M6 1h6L7 10H3Z" fill="#374b75"/>
+          </pattern>
+        </defs>
+        <path d="M25 92 112 24l41 36 40-27 53 47 56-59 43 43 19-15 79 43Z" fill="#e1e5ec"/>
+        <path d="M1 92 82 61l39 21 95-52 65 50 54-42 79 54Z" fill="#c8d1e1"/>
+        <circle cx="377" cy="33" r="21" fill="#ffbd36"/>
+        <path d="M101 96V14h55m-55 5 39-5m201 82V14h-55m55 5-39-5" stroke="#7c8dac" stroke-width="2"/>
+        <path d="M11 14q69 24 131 0 80 24 160 0 74 24 148 0" stroke="#7c8dac"/>
+        <path d="M53 99h389m-371 5h174m13 0h141" stroke="#273963" stroke-width="2"/>
+        <path d="M38 95h372" stroke="#334976" stroke-width="5" stroke-dasharray="14 28"/>
+        <path d="m238 56-16-11 22-15h-10m-40 26h77" stroke="#202f54" stroke-width="2.5"/>
+        <path d="M8 56h317c25 0 39 3 54 15l26 14q8 5 0 8H8" fill="#fcfcfa" stroke="#233661" stroke-width="2"/>
+        <path d="M8 60h313v4H8Zm0 23h350v9H8Z" fill="#3149c9"/>
+        <path d="M8 65h313v13H8Z" fill="url(#windows)"/>
+        <path d="M8 90h333l6 3H8" fill="#1c2845"/>
+        <path d="M115 56h6v37h-6zm173 0h6v37h-6z" fill="#233661"/>
+        <path d="M99 62h11v26H99Zm27 0h11v26h-11zm146 0h11v26h-11zm27 0h11v26h-11z" fill="#ffbd36"/>
+        <path d="M314 56h11c25 0 39 3 54 15l26 14q8 5 0 8h-60Z" fill="#ffbd36" stroke="#233661" stroke-width="2"/>
+        <path d="M348 61h12l27 15h-21q-10 0-18-15Z" fill="#1c2845"/>
+        <path d="M388 84h12" stroke="#fff" stroke-width="4"/>
+      </svg>
+    </div>
+
+    <nav id="cases" aria-label="Replay a case">
+      <a href="#storm">Noa’s refund</a>
+      <a href="#route">The $5 redirect</a>
+      <a href="#cap">30 seconds later</a>
+      <a href="#claim">The false claim</a>
+      <a href="#entitlement">Check eligibility</a>
+      <button id="export" class="secondary" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v10m-4-4 4 4 4-4M3 12v5h14v-5"/></svg>
+        Export evidence
+      </button>
+    </nav>
+    <div class="bench">
+      <section aria-labelledby="policy">
+        <div class="section-head">
+          <h2 id="policy">English policy</h2>
+          <button id="controls" class="link" disabled><span aria-hidden="true">{ }</span> Compiled JSON</button>
+        </div>
+        <form id="editor">
+          <div id="lines"></div>
+          <div class="actions">
+            <button class="primary" id="compile" disabled>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" stroke="none" d="M5 2v16l13-8Z"/></svg>
+              Compile &amp; replay
+            </button>
+            <button type="button" id="reset" class="secondary" disabled>Reset</button>
+          </div>
+          <p id="error" role="alert"></p>
+          <p id="status" role="status">Loading the policy…</p>
+          <div id="examples" role="group" aria-label="Policy variations"></div>
+        </form>
+      </section>
+
+      <section class="replay" aria-labelledby="ledger">
+        <div class="section-head">
+          <h2 id="ledger">Replay ledger</h2>
+          <span id="summary"></span>
+        </div>
+        <div id="diff" hidden><button class="link" id="jump"></button></div>
+        <div class="row column-head" aria-hidden="true">
+          <span>#</span><span>Event</span><span>Amount</span><span>Decision</span><span></span>
+        </div>
+        <div id="events"></div>
+      </section>
+    </div>
+    <footer>
+      <span>Northline Rail &nbsp; / &nbsp; Synthetic payments and scripted approvals. Each replay starts with an empty ledger.</span>
+      <button id="head" class="link" hidden></button>
+    </footer>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="title">
+    <div class="section-head">
+      <h2 id="title"></h2>
+      <form method="dialog"><button class="secondary" aria-label="Close dialog">Close</button></form>
+    </div>
+    <pre tabindex="0"></pre>
+  </dialog>
+</body>
+</html>

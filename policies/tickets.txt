@@ -1,0 +1,3 @@
+A pre-departure refund invalidates the ticket.
+Post-departure refunds are paid only after all scans for the trip are final.
+A pre-departure refund requested by a service channel requires the passenger's confirmation.

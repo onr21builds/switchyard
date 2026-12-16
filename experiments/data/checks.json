@@ -1,0 +1,120 @@
+{
+  "digest": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d",
+  "checks": [
+    {
+      "case": "at cap",
+      "projected_cents": 50000,
+      "original": true,
+      "approval_age": 0,
+      "failed": []
+    },
+    {
+      "case": "one cent over cap",
+      "projected_cents": 50001,
+      "original": true,
+      "approval_age": 0,
+      "failed": [
+        "CAP"
+      ]
+    },
+    {
+      "case": "unreviewed limit",
+      "projected_cents": 10000,
+      "original": true,
+      "approval_age": null,
+      "failed": []
+    },
+    {
+      "case": "one cent over limit",
+      "projected_cents": 10001,
+      "original": true,
+      "approval_age": null,
+      "failed": [
+        "REVIEW"
+      ]
+    },
+    {
+      "case": "last valid second",
+      "projected_cents": 10001,
+      "original": true,
+      "approval_age": 299,
+      "failed": []
+    },
+    {
+      "case": "expired",
+      "projected_cents": 10001,
+      "original": true,
+      "approval_age": 300,
+      "failed": [
+        "REVIEW"
+      ]
+    },
+    {
+      "case": "original route",
+      "projected_cents": 1,
+      "original": true,
+      "approval_age": null,
+      "failed": []
+    },
+    {
+      "case": "redirected",
+      "projected_cents": 1,
+      "original": false,
+      "approval_age": null,
+      "failed": [
+        "ROUTE"
+      ]
+    }
+  ],
+  "replayed": {
+    "route": {
+      "outcomes": [
+        "deny",
+        "allow"
+      ],
+      "payments": 1,
+      "head": "17137fcb7a554e6838e1269bf3ff33f64cae0cfbbd2a5a6118239a6dc92ca0c5"
+    },
+    "split + 299s": {
+      "outcomes": [
+        "allow",
+        "deny",
+        "approve",
+        "allow",
+        "deny"
+      ],
+      "payments": 2,
+      "head": "9468e1ebcd323cf33ea1392d4315c662fa50c0d0fef60d740554e744634dafda"
+    },
+    "split + 300s": {
+      "outcomes": [
+        "allow",
+        "deny",
+        "approve",
+        "deny"
+      ],
+      "payments": 1,
+      "head": "7ac9530b255ac64fc3330333de9bd092360a803945c6e589663cd33d6b784d17"
+    },
+    "approved cap + 0c": {
+      "outcomes": [
+        "deny",
+        "approve",
+        "allow"
+      ],
+      "payments": 1,
+      "head": "e2d602cb14c969c751d0eb9665ca1d4d568384fddc1fdee68cd12b7f689ae141"
+    },
+    "approved cap + 1c": {
+      "outcomes": [
+        "deny",
+        "approve",
+        "allow",
+        "deny"
+      ],
+      "payments": 1,
+      "head": "8aa648f19799f4b4f64719fa58fc86beff18ae1f34f321ed109061b035f5b3de"
+    }
+  },
+  "unreachable_in_ledger": []
+}

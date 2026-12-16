@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Switchyard · הכנה לבמה</title>
+<style>
+*{box-sizing:border-box}body{font:18px/1.5 Arial,"Helvetica Neue",sans-serif;color:#101b38;background:#f7f7f2;margin:0}
+main{width:min(1050px,92vw);margin:2em auto}header,nav{display:flex;justify-content:space-between;gap:.8em;align-items:center;flex-wrap:wrap}
+header{border-bottom:3px solid #3047d8;padding-bottom:.8em;color:#3047d8;font-weight:700}
+header b{font-size:1.35em;letter-spacing:-.04em}
+h1{font-size:clamp(36px,5.4vw,66px);line-height:1.02;letter-spacing:-.048em;margin:.7em 0 .3em}h1 span{color:#3047d8}
+h2{font-size:1.3em;margin:.4em 0}p{margin:.5em 0 1em}a{color:#263fb9;text-underline-offset:4px}
+nav{justify-content:start;margin:1.3em 0}nav a{background:#3047d8;color:#fff;text-decoration:none;padding:.75em 1.1em;font-weight:bold;border-radius:.45em}
+nav a:nth-child(2){background:#101b38}nav a:nth-child(3){background:#0c8060}
+section{border-top:1px solid #c4c9d6;padding-top:1.2em;display:grid;grid-template-columns:repeat(3,1fr);gap:1.75em}
+article>strong{font:600 16px monospace;color:#3047d8}article a{display:inline-block;margin:.1em 0}
+footer{margin-top:1.4em;border-top:1px solid #c4c9d6;padding:1.2em 0;color:#3d4963}
+kbd,code,bdi{unicode-bidi:isolate;direction:ltr}kbd{border:1px solid #bac2da;border-radius:.25em;padding:.1em .35em;background:white}
+code{font-size:.9em}footer div{margin-bottom:.8em}
+@media(max-width:760px){section{display:block}article{margin-bottom:1.7em}main{margin:1em auto}header{font-size:15px}nav a{font-size:.92em}}
+</style>
+</head>
+<body><main>
+<header dir="ltr"><b>Switchyard</b><span>Northline Rail &nbsp; / &nbsp; 04:40</span></header>
+<h1>מי אישר את <span>הדולר ה־101?</span></h1>
+<p>איתי מציג את ההחזר של 60 דולר. החבר מציג את ההחזר של 55 דולר ומפעיל את המסך. שופט אחד נכנס לתפקיד המנהל.</p>
+<nav>
+<a href="Play-Offline.html">חזרה מיידית עם נתונים מוקלטים</a>
+<a href="http://127.0.0.1:8091/stage">הדמו החי כשהשרת פועל</a>
+<a href="Print-HE.pdf">הדפסת ערכת הבמה</a>
+</nav>
+<section>
+<article><strong>01</strong><h2>לפני ההצגה</h2>
+<p>הדפיסו בגודל אמיתי על דפי A4, בצד אחד. חלקו שני כרטיסים שונים לשופטים והשאירו את הקבלות הפוכות עד הסיום.</p>
+<a href="script/Switchyard-HE.pdf">התסריט המלא בעברית</a><br>
+<a href="script/Switchyard-EN.pdf">התסריט המלא באנגלית</a><br>
+<a href="Print-EN.pdf">ערכת הדפסה עם דפי דובר באנגלית</a></article>
+<article><strong>02</strong><h2>על הבמה</h2>
+<p>במחשב מק פתחו את <code>Start-Live.command</code> מתוך התיקייה. אפשר גם להריץ בה <code>python3 start.py</code> עם Python בגרסה 3.11 ומעלה. השאירו את חלון ההפעלה פתוח. הדפדפן ייפתח בכתובת המתאימה.</p>
+<a href="button/Button-HE.pdf">מדריך לכפתור של השופט</a><br>
+<a href="button/code.py">קוד ללוח Pico</a></article>
+<article><strong>03</strong><h2>גיבוי</h2>
+<p>השאירו את המצגת הפתוחה בחלון נוסף. המספרים זהים ל־14 מסכי ההדגמה. במצגת רגילה השופט מצביע בקול ואתם מתקדמים ידנית.</p>
+<a href="slides/Switchyard-Stage.pdf">מצגת PDF</a><br>
+<a href="slides/Switchyard-Stage.pptx">מצגת PowerPoint עם הערות</a><br>
+<a href="script/Switchyard-HE.html">עריכת התסריט בעברית להדפסה</a></article>
+</section>
+<footer>
+<div><strong>חזרה ראשונה</strong> &nbsp; לחצו על <kbd>?</kbd> לבדיקת הכפתור. <kbd>F</kbd> למסך מלא, <kbd>S</kbd> להפעלת צלילים, <kbd>T</kbd> לספירה לאחור ו־<kbd>R</kbd> לאתחול.</div>
+<div>התקדמו בחץ ימינה. במסך 04 לחצו על <kbd>J</kbd> לאישור או על <kbd>N</kbd> להשארת הבקשה בהמתנה. במסך 08 הקישו <kbd>A</kbd> או <kbd>B</kbd> לפי בחירת הקהל. <kbd>I</kbd> פותח את הראיות במסכים הרלוונטיים.</div>
+<div>הדמו החי מריץ תרחישים מקומיים על מסדי נתונים זמניים. גרסת הגיבוי מציגה הקלטות מאומתות. כל הנתונים מדומים.</div>
+</footer></main></body></html>

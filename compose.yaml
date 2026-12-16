@@ -1,0 +1,23 @@
+name: switchyard
+x-sandbox: &sandbox
+  build: .
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  tmpfs:
+    - /tmp:rw,nosuid,noexec,size=16m,mode=1777
+
+services:
+  gateway:
+    <<: *sandbox
+    network_mode: none
+    command: ["demo"]
+  lab:
+    <<: *sandbox
+    command: ["serve", "--container"]
+    ports: ["127.0.0.1:8091:8091"]
+    healthcheck:
+      test: ["CMD", "python", "-B", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8091/healthz',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 3

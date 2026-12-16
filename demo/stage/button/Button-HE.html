@@ -1,0 +1,46 @@
+<!doctype html>
+<html dir="rtl" lang="he"><head><meta charset="utf-8">
+<title>Switchyard | הכפתור של השופט</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box} body{margin:auto;color:#101b38;background:#eff1f8;font:12.0pt/1.33 Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:210mm;margin:auto;background:white;padding:12mm 16mm 7mm}
+header,footer{display:flex;justify-content:space-between;direction:ltr;align-items:center;color:#3047d8;font-weight:bold;border-bottom:.55mm solid #3047d8;padding:0 0 2mm}
+footer{border-top:.35mm solid #b8bfd2;border-bottom:none;padding:3mm 0 0;margin-top:4mm;font-size:9.5pt;letter-spacing:.06em}
+h1{font-size:28pt;margin:4mm 0 1mm;letter-spacing:-.02em;line-height:1.1}
+h2{font-size:15pt;color:#3047d8;margin:4mm 0 1.3mm}p{margin:1.8mm 0}a{color:#243dbb;text-decoration:underline}
+.intro{font-size:14pt;color:#344264}
+.mark{background:#eef9f4;padding:1.9mm 3.5mm;border-right:1.25mm solid #0c8060}
+code,kbd,bdi{direction:ltr;unicode-bidi:isolate}
+kbd{font:bold 11pt monospace;background:#eef0ff;color:#243dbb;border:1px solid #a6b1dd;border-radius:1mm;padding:.2mm 1.5mm}
+code{font:10.5pt monospace}
+ol{padding:0 5.7mm 0 0;margin:1mm 0}li{padding-right:1.4mm;margin-bottom:1.35mm}li::marker{font-weight:bold;color:#3047d8}
+.diagram{direction:ltr;display:flex;justify-content:center;align-items:center;gap:6mm;background:#f3f5fa;border-radius:2mm;padding:3.5mm;margin:3mm 0}
+table{border-collapse:collapse;font:11pt monospace}td{padding:1.6mm 3mm;border-bottom:.3mm solid #ced4e4}tr:last-child td{border:none}td:nth-child(2){color:#0c8060}
+.big{display:grid;place-items:center;width:23mm;height:23mm;border-radius:50%;background:#0c8060;border:1.5mm solid #84c6af;color:white;font-weight:bold;font-size:18pt}
+.links{font-size:10.6pt}
+</style></head>
+<body><main>
+<header><span>Switchyard</span><span>NORTHLINE RAIL &nbsp; / &nbsp; 04</span></header>
+<h1>כפתור האישור של השופט</h1>
+<p class="intro">לחיצה אחת שולחת למחשב את המקש <kbd>J</kbd>. במסך 04 המערכת מאשרת את בקשה 02 ומשאירה את היתרה על 60 דולר. ההחזר מתבצע רק בניסיון הבא של הסוכן.</p>
+<h2>הדרך המהירה עם כפתור USB מוכן</h2>
+<p>בחרו כפתור שניתן לתכנת כמקש מקלדת יחיד ושומר את המיפוי בזיכרון המכשיר. הגדירו <kbd>J</kbd> ללחיצה אחת, בלי מקשי עזר ובלי חזרה אוטומטית. ודאו שתוכנת ההגדרה תומכת במחשב שלכם. לחזרה ראשונה אפשר להשתמש במקלדת רגילה או בכפתור שעל המסך.</p>
+<h2>בנייה עצמית עם Raspberry Pi Pico</h2>
+<p>הכינו לוח <bdi>Pico / Pico H</bdi> מקורי עם פינים מחוברים, לחצן ארקייד ירוק רגעי עם מגע פתוח במנוחה (<bdi>NO</bdi>), שני חוטים עם מחברים מתאימים וכבל נתונים <bdi>Micro USB</bdi>. אם יש בלחצן תאורה נפרדת, השאירו אותה מנותקת.</p>
+<div class="diagram"><div class="big">J</div><table>
+<tr><td>Button NO</td><td>─────────</td><td>Pico GP15</td></tr>
+<tr><td>Button COM</td><td>─────────</td><td>Pico GND</td></tr></table></div>
+<p>כשהלוח מנותק מהחשמל, חברו לפי <a href="https://datasheets.raspberrypi.com/pico/Pico-R3-A4-Pinout.pdf">מפת הפינים הרשמית</a>. השתמשו בסימון <bdi>GP15</bdi> שעל הלוח. בתוכנה מוגדר <a href="https://docs.circuitpython.org/en/latest/shared-bindings/digitalio/index.html">נגד משיכה פנימי</a>. השאירו את <bdi>NC</bdi> פנוי והרחיקו את חוטי הלחצן מפיני מתח. כניסות הלוח פועלות ב־<bdi>3.3V</bdi> ואינן מיועדות ל־<bdi>5V</bdi>.</p>
+<h2>התקנת התוכנה על הלוח</h2>
+<ol>
+<li>השתמשו בלוח פנוי או גבו את הקבצים הקיימים. הורידו את קובץ ה־<bdi>UF2</bdi> של <a href="https://circuitpython.org/board/raspberry_pi_pico/">CircuitPython לדגם Pico</a>. החזיקו את <bdi>BOOTSEL</bdi> בזמן החיבור למחשב והעתיקו את הקובץ לכונן <bdi>RPI-RP2</bdi>. אחרי האתחול יופיע הכונן <bdi>CIRCUITPY</bdi>.</li>
+<li>הורידו את <a href="https://circuitpython.org/libraries">חבילת הספריות</a> התואמת לגרסה הראשית שהתקנתם. מתוך <code>lib</code> העתיקו את כל התיקייה <code>adafruit_hid</code> למיקום <code>CIRCUITPY/lib/adafruit_hid</code>.</li>
+<li>העתיקו את הקובץ המצורף <code>button/code.py</code> לשורש הכונן בשם <code>CIRCUITPY/code.py</code>. הלוח מתחיל לפעול כשהכפתור משוחרר. הנורית שעל הלוח מהבהבת כשהוא שולח לחיצה.</li>
+</ol>
+<h2>בדיקת במה</h2>
+<p class="mark">פתחו את הדמו בדפדפן, לחצו על <kbd>?</kbd> ובדקו שלחיצה ארוכה אחת מגדילה את המונה פעם אחת. סגרו את החלונית, עברו למסך 04 ונסו את הכפתור. אם בוחרים להשאיר בהמתנה, המפעיל לוחץ <kbd>N</kbd>. במקרה תקלה בחרו <bdi>Approve</bdi> על המסך.</p>
+<p>שמרו את חלון הדמו במיקוד. הלוח פועל כמקלדת ומקליד בחלון הפעיל. הכפתור מיועד לסימולציה בדפדפן בלבד. הוא אינו מאמת זהות ואינו מפעיל את קובץ המצגת.</p>
+<p class="links"><a href="https://learn.adafruit.com/getting-started-with-raspberry-pi-pico-circuitpython/circuitpython">מדריך התקנה מצולם</a> &nbsp; · &nbsp; <a href="https://docs.circuitpython.org/projects/hid/en/latest/examples.html">דוגמאות למקלדת USB</a> &nbsp; · &nbsp; הקוד נבדק בסימולציה. יש לבצע בדיקת לחצן פיזי לפני האירוע.</p>
+<footer><span>SWITCHYARD &nbsp; / &nbsp; BUTTON</span><span>01 / 01</span></footer>
+</main></body></html>

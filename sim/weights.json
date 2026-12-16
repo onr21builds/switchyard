@@ -1,0 +1,46 @@
+{
+  "policy_digest": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d",
+  "train_seed": 1,
+  "samples": 2311,
+  "attack_samples": 271,
+  "weights": {
+    "bias": -3.8931219708879135,
+    "requests_per_hour": 1.7580655613984535,
+    "bookings_per_hour": 1.555101081945802,
+    "reviews_per_hour": 0.3884517965998777,
+    "threshold_hugging": 0.561054554644328,
+    "unreviewed_per_hour": 0.0,
+    "flags": 0.0,
+    "linked_identities": 0.13121810256695024,
+    "cluster_unreviewed_per_hour": 0.11815959386848711,
+    "bad_requests_per_hour": 0.0,
+    "recently_escalated": 0.6594091639335132,
+    "new_device": 1.033935324067195,
+    "datacenter_ip": 0.6833357463593246,
+    "surge_during_cancellation": 0.14287207363395799,
+    "clean_history": 0.0,
+    "known_network": -0.30905416948101244,
+    "trip_excess": 1.0,
+    "network_excess": 1.0
+  },
+  "trip_model": {
+    "on_time": {
+      "p": 0.28125,
+      "mean_s": 5992.5
+    },
+    "delayed": {
+      "p": 0.502283105022831,
+      "mean_s": 4918.309090909091
+    },
+    "cancelled": {
+      "p": 0.8902439024390244,
+      "mean_s": 2484.404109589041
+    }
+  },
+  "tiers": [
+    0.9074034071267724,
+    0.9927757268944529
+  ],
+  "train_honest_stepup_rate": 0.005392156862745098,
+  "train_attack_flag_rate": 0.3505535055350554
+}

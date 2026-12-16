@@ -1,0 +1,94 @@
+{
+  "digest": "dc89b8b6dace87a49ca3872771096f3e3652300d3b357b841b6c40d52d120d3d",
+  "ir_vs_normalized_limits_counterexample": "unsat",
+  "pairs": {
+    "cap": {
+      "allow": {
+        "projected_cents": 50000,
+        "original": true,
+        "approval_age": 0,
+        "failed": []
+      },
+      "deny": {
+        "projected_cents": 50001,
+        "original": true,
+        "approval_age": 0,
+        "failed": [
+          "CAP"
+        ]
+      }
+    },
+    "threshold": {
+      "allow": {
+        "projected_cents": 10000,
+        "original": true,
+        "approval_age": null,
+        "failed": []
+      },
+      "deny": {
+        "projected_cents": 10001,
+        "original": true,
+        "approval_age": null,
+        "failed": [
+          "REVIEW"
+        ]
+      }
+    },
+    "expiry": {
+      "allow": {
+        "projected_cents": 10001,
+        "original": true,
+        "approval_age": 299,
+        "failed": []
+      },
+      "deny": {
+        "projected_cents": 10001,
+        "original": true,
+        "approval_age": 300,
+        "failed": [
+          "REVIEW"
+        ]
+      }
+    },
+    "route": {
+      "allow": {
+        "projected_cents": 10000,
+        "original": true,
+        "approval_age": null,
+        "failed": []
+      },
+      "deny": {
+        "projected_cents": 10000,
+        "original": false,
+        "approval_age": null,
+        "failed": [
+          "ROUTE"
+        ]
+      }
+    }
+  },
+  "split": {
+    "individually": [
+      {
+        "projected_cents": 5000,
+        "original": true,
+        "approval_age": null,
+        "failed": []
+      },
+      {
+        "projected_cents": 5001,
+        "original": true,
+        "approval_age": null,
+        "failed": []
+      }
+    ],
+    "cumulative": {
+      "projected_cents": 10001,
+      "original": true,
+      "approval_age": null,
+      "failed": [
+        "REVIEW"
+      ]
+    }
+  }
+}

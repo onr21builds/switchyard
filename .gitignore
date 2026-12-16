@@ -1,0 +1,64 @@
+# Python & uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Virtual Machine disk images & cloud-init ISOs (never commit!)
+*.qcow2
+*.img
+*.iso
+vm/base.img
+vm/disk.qcow2
+vm/seed.iso
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.pdf
+paper/*.synctex.gz
+paper/*.toc
+paper/*.lof
+paper/*.lot
+paper/*.nav
+paper/*.snm
+paper/*.vrb
+paper/sections/*.aux
+
+# Large raw experiment outputs (keep small sample results.csv tracked)
+experiments/data/*.parquet
+experiments/data/*.jsonl
+experiments/data/*.bin
+experiments/data/*.tar.gz
+experiments/data/*.zip
+
+# Secrets & environment files
+.env
+.env.*
+*.pem
+*.key
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/*.log
+
+# Local refund ledgers and operator exports
+*.sqlite*
+*.db
+*.db-*
+clause-evidence*.json
+receipts*.jsonl
+
+# Generated synthetic simulation reports and traces
+/runs/

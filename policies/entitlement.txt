@@ -1,0 +1,1 @@
+Total refunds for each leg must not exceed 100% of its authorized amount.

@@ -1,0 +1,18 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{graphicx,xcolor}
+\input{generated/metrics}
+\definecolor{ink}{HTML}{172243}
+\definecolor{blue}{HTML}{3046BB}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\newcommand{\topic}[1]{\textsf{\textbf{\textcolor{blue}{#1}}}\enspace}
+\begin{document}
+\color{ink}
+{\sffamily\bfseries\color{blue} SWITCHYARD \quad / \quad POLICY COMPILER \quad / \quad EXPERIMENT NOTE}\par
+\vspace{2mm}
+{\sffamily\bfseries\fontsize{24}{28}\selectfont When two refunds need one review\par}
+\input{sections/method}
+\input{sections/results}
+\end{document}

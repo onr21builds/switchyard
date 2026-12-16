@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Sync Python dependencies
+        run: uv sync --frozen
+
+      - name: Lint with ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          node --check src/web/app.js
+          node --check src/web/lab.js
+          node --check src/web/stage.js
+
+      - name: Run unit tests
+        run: uv run --frozen --extra policy pytest -q
+
+      - name: Replay the demo and verify the local Compose harness
+        run: |
+          docker compose config --quiet
+          docker compose run --rm gateway demo
+          docker compose run --rm gateway verify
+          docker compose run --rm gateway entitlement
+          docker compose run --rm gateway compare
+          docker compose run --rm gateway race
+          trap 'docker compose down' EXIT
+          docker compose up --wait --wait-timeout 45 lab
+          curl --fail --silent --show-error --max-time 10 http://127.0.0.1:8091/api/source > /dev/null
+
+      - name: Check compiler labels and isolated review
+        run: |
+          python3 -m experiments.scenarios.language_eval
+          python3 -m experiments.scenarios.judge
+
+      - name: Exercise the desktop and phone workbench in Chrome
+        run: uv run --no-project --with playwright==1.65.2 python -m experiments.scenarios.check_ui
+
+      - name: Run benchmark scenario
+        run: uv run python experiments/scenarios/run_bench.py
+
+      - name: Generate plots and LaTeX metric macros
+        run: uv run python experiments/analysis/generate_metrics.py
+
+      - name: Check that published evidence is current
+        run: |
+          uv run python -m src audit experiments/data/demo.json
+          uv run python -m src verify experiments/data/controls.json
+          git diff --exit-code -- experiments/data paper/generated/metrics.tex
+
+      - name: Install TeX Live and latexmk
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            latexmk \
+            texlive-latex-base \
+            texlive-latex-recommended \
+            texlive-latex-extra \
+            texlive-fonts-recommended
+
+      - name: Compile LaTeX paper
+        working-directory: paper
+        run: latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Check the independent effect of each refund clause
+        run: |
+          uv run --frozen --extra policy pytest tests/test_proof.py tests/test_impact.py tests/test_language_eval.py
+          uv run --frozen --extra policy python -m src witnesses

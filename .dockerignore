@@ -1,0 +1,11 @@
+**
+!src/
+!src/*.py
+!src/web/
+!src/web/*.html
+!src/web/*.css
+!src/web/*.js
+!src/web/*.jpg
+!policies/
+!policies/refunds.txt
+!policies/entitlement.txt

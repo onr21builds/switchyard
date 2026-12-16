@@ -1,0 +1,10 @@
+\begin{center}
+\includegraphics[width=0.94\linewidth]{generated/split.pdf}\\[2pt]
+{\small\sffamily Each cell shows the second decision. Exactly \$\ReviewUSD{} in total still qualifies.}
+\end{center}
+\topic{Results} Of \PairCount{} ordered pairs, \ReviewCount{} required review. The per-request check missed \BaselineMisses{} of them. Switchyard held \GatewayBlocks{} and allowed the other \GatewayAllows{} pairs. We observed \GatewayMisses{} missed reviews and \GatewayFalseAlarms{} unnecessary holds in this grid.
+
+\topic{Limits} This is an exhaustive check of a small synthetic grid. It does not estimate real fraud rates or test whether a passenger deserves a refund. Separate tests cover concurrent calls, approval expiry and transaction rollback.
+
+\par\vfill
+{\small\sffamily \raggedright Reproduce with \texttt{python3 experiments/scenarios/run\_bench.py}.\par Raw observations appear in \texttt{experiments/data/results.csv}.\par}
